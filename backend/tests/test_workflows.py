@@ -268,3 +268,20 @@ def test_relationship_graph_renders_for_customers_with_ownership_links(login, wo
         r = api.get(f"/customers/{cid}/graph")
         assert r.status_code == 200, r.text
         assert any(e["kind"] in ("owns", "controls") for e in r.json()["edges"])
+
+
+def test_paging_through_a_tied_sort_never_repeats_or_skips(login, world):
+    """Regression: sorting by score has many ties (unscored customers are all 0). Without a tie-breaker
+    the database may order ties differently per page, so paging repeated some rows and skipped others."""
+    api = login(world.u("manager1"))
+    seen: list[str] = []
+    cursor = None
+    while True:
+        q = "/customers?sort=-score&limit=50" + (f"&cursor={cursor}" if cursor else "")
+        page = api.get(q).json()
+        seen.extend(c["id"] for c in page["items"])
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    assert len(seen) == page["total"]
+    assert len(set(seen)) == len(seen), f"{len(seen) - len(set(seen))} rows repeated across pages"

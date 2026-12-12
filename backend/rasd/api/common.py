@@ -282,7 +282,12 @@ def paginate(db: Session, stmt, page: PageParams, sortable: dict[str, Any], defa
         raise invalid("invalid_sort", f"Cannot sort by {key}", {"allowed": sorted(sortable)})
     col = sortable[key]
     total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
-    ordered = stmt.order_by(col.desc().nulls_last() if desc else col.asc().nulls_last())
+    # A deterministic tie-breaker is essential: without it, rows with equal sort keys (e.g. every
+    # unscored customer has score 0) can come back in a different order on each page, so paging
+    # repeats some rows and silently skips others.
+    first = stmt.column_descriptions[0].get("entity") if stmt.column_descriptions else None
+    tiebreak = [first.id] if first is not None and hasattr(first, "id") else list(stmt.selected_columns)
+    ordered = stmt.order_by(col.desc().nulls_last() if desc else col.asc().nulls_last(), *tiebreak)
     rows = db.execute(ordered.limit(page.limit).offset(page.offset)).all()
     items = [mapper(r) for r in rows]
     nxt = page.offset + page.limit
