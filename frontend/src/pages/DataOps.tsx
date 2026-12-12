@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { Link } from "react-router-dom"
 import { api } from "../api/client"
 import { DataTable } from "../components/DataTable"
 import { Icon } from "../components/Icon"
@@ -245,7 +246,7 @@ export function QualityPage() {
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="open">{t("common.open")}</option>
             {["assigned", "awaiting_verification", "resolved", "waived"].map((s) => <option key={s} value={s}>{t(`status.${s === "assigned" ? "assigned_issue" : s}`)}</option>)}
-            <option value="">{t("common.all")}</option>
+            <option value="all">{t("common.all")}</option>
           </select>
         </label>
         <label className="field">{t("dq.issue")}
@@ -270,7 +271,7 @@ export function QualityPage() {
           { key: "issue", label: t("dq.issue"), render: (r) => <span>{t(`issue.${r.issue_type}`)}<span className="faint small"> · {r.record_type}</span></span> },
           { key: "field", label: t("dq.field"), render: (r) => (r.field ? t(`field.${r.field}`) : "—") },
           { key: "cust", label: t("common.customer"), render: (r) => (
-            r.customer_id ? <a href={`/customers/${r.customer_id}`}>{locale === "ar" && r.customer_name_ar ? r.customer_name_ar : r.customer_name}</a> : "—"
+            r.customer_id ? <Link to={`/customers/${r.customer_id}`}>{locale === "ar" && r.customer_name_ar ? r.customer_name_ar : r.customer_name}</Link> : "—"
           ) },
           { key: "status", label: t("common.status"), render: (r) => <StatusChip value={r.status === "assigned" ? "assigned_issue" : r.status} /> },
           { key: "due", label: t("common.due"), sort: "due", render: (r) => <span className="small muted">{fmtDate(r.due_at)}</span> },

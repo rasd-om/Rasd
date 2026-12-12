@@ -53,7 +53,7 @@ export function AlertsPage() {
         <label className="field">{t("common.status")}
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
             {["open", "in_case", "dismissed", "closed"].map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
-            <option value="">{t("common.all")}</option>
+            <option value="all">{t("common.all")}</option>
           </select>
         </label>
         <label className="field">{t("common.priority")}

@@ -512,7 +512,7 @@ def quality_issues(page: PageParams = Depends(), status: str | None = Query("ope
         .outerjoin(Customer, Customer.id == DataQualityIssue.customer_id)
     if status == "open":
         stmt = stmt.where(DataQualityIssue.status.notin_(["resolved", "waived"]))
-    elif status:
+    elif status and status != "all":
         stmt = stmt.where(DataQualityIssue.status == status)
     if issue_type:
         stmt = stmt.where(DataQualityIssue.issue_type == issue_type)

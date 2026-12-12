@@ -349,7 +349,7 @@ def identity_candidates(page: PageParams = Depends(), status: str | None = Query
     cb = Customer.__table__.alias("cb")
     stmt = select(IdentityCandidate, ca.c.display_name, ca.c.display_name_ar, cb.c.display_name, cb.c.display_name_ar)\
         .outerjoin(ca, ca.c.id == IdentityCandidate.customer_a_id).outerjoin(cb, cb.c.id == IdentityCandidate.customer_b_id)
-    if status:
+    if status and status != "all":
         stmt = stmt.where(IdentityCandidate.status == status)
     if match_kind:
         stmt = stmt.where(IdentityCandidate.match_kind == match_kind)
@@ -460,7 +460,7 @@ def decide_baseline(sid: uuid.UUID, body: BaselineDecision, p: Principal = Depen
 def list_snapshots(page: PageParams = Depends(), status: str | None = Query("proposed", max_length=20),
                    p: Principal = Depends(require(P.BEHAVIOR_READ)), db: Session = Depends(get_db)) -> dict:
     stmt = select(BehaviorSnapshot, Customer.display_name, Customer.display_name_ar).join(Customer, Customer.id == BehaviorSnapshot.customer_id)
-    if status:
+    if status and status != "all":
         stmt = stmt.where(BehaviorSnapshot.status == status)
 
     def m(r):
