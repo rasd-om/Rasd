@@ -259,7 +259,7 @@ def test_relationship_graph_renders_for_customers_with_ownership_links(login, wo
         ids = [r[0] for r in s.execute(text(
             "SELECT DISTINCT c.id FROM customers c JOIN entity_links l "
             "ON l.src_entity_id = c.entity_id OR l.dst_entity_id = c.entity_id "
-            "WHERE l.confidence IS NOT NULL LIMIT 25")).all()]
+            "WHERE l.confidence IS NOT NULL ORDER BY c.id LIMIT 25")).all()]
     finally:
         s.close()
     assert ids, "the synthetic population should contain ownership links"
@@ -267,7 +267,8 @@ def test_relationship_graph_renders_for_customers_with_ownership_links(login, wo
     for cid in ids:
         r = api.get(f"/customers/{cid}/graph")
         assert r.status_code == 200, r.text
-        assert any(e["kind"] in ("owns", "controls") for e in r.json()["edges"])
+        # a customer may only be a director, so accept any entity-link kind
+        assert any(e["kind"] in ("owns", "controls", "director_of") for e in r.json()["edges"])
 
 
 def test_paging_through_a_tied_sort_never_repeats_or_skips(login, world):
