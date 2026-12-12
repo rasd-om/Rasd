@@ -154,6 +154,7 @@ Every row here is covered in [security.md](security.md) and tested in `tests/tes
 | Simulation: exactly 50,000 customers, ~1M transactions, 12 months | `rasd/simulation/generator.py` | ✅ 50,000 / 1,080,387 / 13 months |
 | Benchmark against a documented baseline | `rasd/simulation/benchmark.py` | ✅ [benchmark-report.md](benchmark-report.md) |
 | Hardware recorded with results | `hardware()` stored on each run | ✅ |
+| Demo workflow state seeded through the real services | `rasd.cli demo` | ✅ 40 cases, 10 verification requests, reports and closures seeded under the usual rules |
 | Train/validation/test split, labels hidden from runtime | `evaluation` schema, `rasd_eval` role | ✅ runtime role refused access |
 | Docker Compose | `docker-compose.yml` | ✅ stack built and run end to end: migrate, bootstrap, generate, analyse, sign in through nginx, worker processed a queued job |
 | CI pipeline | `.github/workflows/ci.yml` | ✖ **never executed**; the same steps pass when run by hand |
