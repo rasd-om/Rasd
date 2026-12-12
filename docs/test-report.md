@@ -12,7 +12,9 @@ synthetic population, so runs never collide with each other or with the demo dat
 | Frontend dictionary (`src/i18n/dict.test.ts`) | 5 | pass |
 | **Total** | **43** | **pass** |
 
-Reproduce with `cd backend && pytest -q` and `cd frontend && npm test`.
+Reproduce with `cd backend && pytest -q` and `cd frontend && npm test`. The backend suite was also
+run against a freshly created, empty database to confirm it does not depend on leftover state from
+an earlier run.
 
 ## What is actually verified
 
@@ -115,5 +117,8 @@ Be aware of these gaps before trusting the suite.
   verification" below), but a change that breaks the build would not fail CI.
 - **Arabic translation quality** is asserted for *coverage* (every English key has an Arabic one,
   with matching placeholders) but not for correctness by a native-speaking reviewer.
-- **The `mypy` type check runs advisory-only** in CI because annotations are incomplete.
+- **The `mypy` type check runs advisory-only** in CI because annotations are incomplete — it
+  currently reports about 25 findings, mostly SQLAlchemy typing stubs and missing annotations on
+  local variables. None are known to be real defects, but none have been individually triaged
+  either.
 - Database failover, backup/restore, and migration rollback on a populated database are untested.

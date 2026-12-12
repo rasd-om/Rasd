@@ -41,9 +41,13 @@ An honest list of what is unfinished, rough, or not verified. Nothing here is hi
 
 ## Not verified
 
-1. **CI has never run.** The workflow file is written but no push has executed it; the GitHub
-   Actions syntax is valid YAML but the job sequence is unproven. The same steps (lint, tests,
-   typecheck, build) were run by hand in the development container and pass.
+1. **CI runs, and it caught a real bug.** On the first pushes the backend job failed:
+   `test_health_endpoints` asserted a 200 from `/health/ready` but got 503, because that test did
+   not depend on the fixture that applies migrations, so on CI's **empty** database
+   `alembic_version` did not yet exist. It passed locally only because the development database was
+   already migrated. Fixed by making the `app` fixture depend on `world`, and verified by dropping
+   and recreating the test database to reproduce CI's conditions. The frontend and secret-scanning
+   jobs have passed from the start.
 2. **The Arabic translation has not been reviewed by a native speaker.** Coverage and placeholder
    parity are tested automatically; wording quality, terminology consistency with Omani banking
    usage, and tone are not.

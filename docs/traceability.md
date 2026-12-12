@@ -157,7 +157,7 @@ Every row here is covered in [security.md](security.md) and tested in `tests/tes
 | Demo workflow state seeded through the real services | `rasd.cli demo` | ✅ 40 cases, 10 verification requests, reports and closures seeded under the usual rules |
 | Train/validation/test split, labels hidden from runtime | `evaluation` schema, `rasd_eval` role | ✅ runtime role refused access |
 | Docker Compose | `docker-compose.yml` | ✅ stack built and run end to end: migrate, bootstrap, generate, analyse, sign in through nginx, worker processed a queued job |
-| CI pipeline | `.github/workflows/ci.yml` | ✖ **never executed**; the same steps pass when run by hand |
+| CI pipeline | `.github/workflows/ci.yml` | ✅ runs on push; it caught a test-ordering bug that passed locally (see known-issues.md) |
 | README, ADRs, limitations, known issues, reports | `docs/` | ✅ this set |
 
 ## 9. Explicitly out of scope in this build
