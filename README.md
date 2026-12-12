@@ -264,6 +264,7 @@ docs/               Traceability, decisions, limitations, known issues, reports
 
 ## Documentation
 
+- [docs/walkthrough.md](docs/walkthrough.md) — **a guided tour of the running system, start here**
 - [docs/architecture.md](docs/architecture.md) — how the pieces fit together
 - [docs/traceability.md](docs/traceability.md) — specification requirement → where it is implemented → how it was verified
 - [docs/adr/](docs/adr/) — the significant engineering decisions and why
