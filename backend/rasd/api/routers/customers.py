@@ -245,7 +245,7 @@ def graph(cid: uuid.UUID, p: Principal = Depends(require(P.GRAPH_READ)), db: Ses
         edges.append({"source": f"e:{lk.src_entity_id}", "target": f"e:{lk.dst_entity_id}", "kind": lk.link_type,
                       "ownership_pct": float(lk.ownership_pct) if lk.ownership_pct is not None else None,
                       "verification_status": lk.verification_status, "evidence_id": str(lk.evidence_id) if lk.evidence_id else None,
-                      "confidence": float(lk.confidence) if lk.confidence is not None else None})
+                      "confidence": lk.confidence})  # a label such as "high", not a number
     cps = db.execute(
         select(Counterparty.id, Counterparty.display_name, Counterparty.cp_type, Counterparty.verified_status,
                Transaction.direction, func.count(), func.sum(Transaction.amount_base))

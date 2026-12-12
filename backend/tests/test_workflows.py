@@ -246,3 +246,25 @@ def test_identity_decision_never_merges_and_requeues(login, world):
     t0 = time.time()
     drain_jobs()
     assert time.time() - t0 < 120
+
+
+def test_relationship_graph_renders_for_customers_with_ownership_links(login, world):
+    """Regression: ownership-link confidence is a label ('high'), and the graph once tried float() on it."""
+    from sqlalchemy import text
+
+    from rasd.db import new_session
+
+    s = new_session(world.tenant_a)
+    try:
+        ids = [r[0] for r in s.execute(text(
+            "SELECT DISTINCT c.id FROM customers c JOIN entity_links l "
+            "ON l.src_entity_id = c.entity_id OR l.dst_entity_id = c.entity_id "
+            "WHERE l.confidence IS NOT NULL LIMIT 25")).all()]
+    finally:
+        s.close()
+    assert ids, "the synthetic population should contain ownership links"
+    api = login(world.u("manager1"))
+    for cid in ids:
+        r = api.get(f"/customers/{cid}/graph")
+        assert r.status_code == 200, r.text
+        assert any(e["kind"] in ("owns", "controls") for e in r.json()["edges"])
