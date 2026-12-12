@@ -245,6 +245,11 @@ def _process_chunk(db: Session, ctx: BatchContext, *, trigger: str, job_id, batc
 def _persist_snapshots(db: Session, tid: uuid.UUID, snapshots: list[dict], ctx: BatchContext) -> None:
     for s in snapshots:
         cid, pb = s["cid"], s["pb"]
+        exists = db.scalar(text(
+            "SELECT 1 FROM behavior_snapshots WHERE tenant_id=:t AND customer_id=:c AND status IN ('proposed','active','rejected') "
+            "AND last_verified_context->>'context_event_id' = :e LIMIT 1"), {"t": tid, "c": cid, "e": str(pb["context_event_id"])})
+        if exists:
+            continue  # one proposal per verified context change; reruns do not stack duplicates
         maxv = db.scalar(text("SELECT coalesce(max(baseline_version), 0) FROM behavior_snapshots WHERE tenant_id=:t AND customer_id=:c"),
                          {"t": tid, "c": cid})
         cur = ctx.current_month
@@ -271,7 +276,7 @@ def _persist_quality(db: Session, ctx: BatchContext, fusions: dict) -> int:
     seen_keys: set[str] = set()
     created = 0
     rows = []
-    for cid, (run_id, _aid, _res, outputs) in fusions.items():
+    for cid, (_run_id, _aid, _res, outputs) in fusions.items():
         c = ctx.customers[cid]
         for o in outputs:
             for s in o.signals:

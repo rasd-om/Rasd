@@ -45,6 +45,8 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:5173"]
     trusted_hosts: list[str] = ["*"]
+    # Only enable behind a reverse proxy that overwrites X-Real-IP; otherwise clients could spoof their address.
+    trust_proxy_headers: bool = False
 
     external_llm_enabled: bool = False  # never transfers customer data externally unless explicitly approved
 

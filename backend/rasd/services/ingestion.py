@@ -162,7 +162,8 @@ def validate_rows(kind: str, rows: list[dict], mapping: dict[str, str]) -> tuple
     valid, errors = [], []
     seen: set[str] = set()
     for i, raw in enumerate(rows, start=1):
-        src = {target: raw.get(source) for target, source in mapping.items()} if mapping else raw
+        # mapping: source column -> RASD field; columns without a mapping keep their own name
+        src = {mapping.get(k, k): v for k, v in raw.items()} if mapping else raw
         rec, row_errors = {}, []
         for spec in specs:
             try:
@@ -362,7 +363,7 @@ def _commit_customer(db: Session, batch: IngestionBatch, r: dict, cache: dict) -
     if not changed:
         return existing.id
     if cur.verification_status == "verified":
-        for field, value in changed.items():
+        for field in changed:
             dedup = f"{existing.id}:ingestion_conflict:{field}"
             if db.scalar(select(DataQualityIssue.id).where(DataQualityIssue.tenant_id == tid, DataQualityIssue.dedup_key == dedup,
                                                            DataQualityIssue.status.notin_(["resolved", "waived"]))):
