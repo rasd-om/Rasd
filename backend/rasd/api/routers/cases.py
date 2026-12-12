@@ -61,7 +61,7 @@ def list_alerts(page: PageParams = Depends(), status: str | None = Query("open",
                 p: Principal = Depends(require(P.ALERTS_READ)), db: Session = Depends(get_db)) -> dict:
     stmt = select(Alert, Customer.display_name, Customer.display_name_ar, Customer.external_id)\
         .join(Customer, Customer.id == Alert.customer_id)
-    if status:
+    if status and status != "all":  # "all" is explicit because browsers drop empty query values
         stmt = stmt.where(Alert.status == status)
     if priority:
         stmt = stmt.where(Alert.priority == priority)

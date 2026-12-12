@@ -33,7 +33,7 @@ export function IdentityReviewPage() {
       <div className="filters">
         <label className="field">{t("common.status")}
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">{t("common.all")}</option>
+            <option value="all">{t("common.all")}</option>
             {["open", "same_entity", "different_entities", "needs_verification", "false_positive", "confirmed_match"].map((s) => (
               <option key={s} value={s}>{t(`status.${s}`)}</option>
             ))}

@@ -285,3 +285,17 @@ def test_paging_through_a_tied_sort_never_repeats_or_skips(login, world):
             break
     assert len(seen) == page["total"]
     assert len(set(seen)) == len(seen), f"{len(seen) - len(set(seen))} rows repeated across pages"
+
+
+def test_status_all_returns_every_status(login, world):
+    """Regression: the 'All' status filter sent an empty value, which the browser drops, so the API
+    fell back to its default ('open') and 'All' silently meant 'open only'."""
+    manager = login(world.u("manager1"))
+    # analyst1, not senior1: the MFA test enrols senior1, so a later password-only login cannot read data
+    analyst = login(world.u("analyst1"))
+    for api, path in ((manager, "/alerts"), (analyst, "/identity-candidates"), (manager, "/quality/issues")):
+        default = api.get(f"{path}?limit=1").json()["total"]
+        everything = api.get(f"{path}?status=all&limit=1").json()["total"]
+        assert everything >= default, path
+    # the population has dismissed/in-case alerts and closed issues by now, so 'all' must exceed 'open'
+    assert manager.get("/alerts?status=all&limit=1").json()["total"] > manager.get("/alerts?limit=1").json()["total"]
