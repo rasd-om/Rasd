@@ -383,7 +383,7 @@ type SimRun = { id: string; dataset_version: string; seed: number; engine_versio
 type Bench = { id: string; system: string; scope: string; n: number; tp: number; fp: number; tn: number; fn: number; metrics: Record<string, unknown> }
 
 export function SimulationPage() {
-  const { t, fmtDate, fmtNum, fmtPct } = useI18n()
+  const { t, fmtDate } = useI18n()
   const { can } = useAuth()
   const qc = useQueryClient()
   const [start, setStart] = useState(false)
@@ -418,7 +418,6 @@ export function SimulationPage() {
         <SimStartDialog onClose={() => setStart(false)} onDone={() => qc.invalidateQueries({ queryKey: ["simulation-runs"] })} />
       )}
       {open && <SimDetail id={open} onClose={() => setOpen(null)} />}
-      <p className="faint small">{fmtPct(1)} = 100%, {fmtNum(0)}</p>
     </>
   )
 }
