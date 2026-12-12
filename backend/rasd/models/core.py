@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, Index, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import BigInteger, Boolean, Index, Integer, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from rasd.models.base import Base, TenantScoped, utcnow
@@ -24,7 +24,7 @@ class Tenant(Base):
     status: Mapped[str] = mapped_column(String(20), default="active")
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
     is_platform: Mapped[bool] = mapped_column(Boolean, default=False)
-    settings: Mapped[dict] = mapped_column(default=dict)
+    settings: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), default=utcnow, onupdate=utcnow)
 
@@ -56,7 +56,7 @@ class UserRole(TenantScoped, Base):
     __extra_args__ = (UniqueConstraint("tenant_id", "user_id", "role", name="uq_user_roles_user_role"),)
     user_id: Mapped[uuid.UUID] = mapped_column(index=True)
     role: Mapped[str] = mapped_column(String(40))
-    scope: Mapped[dict] = mapped_column(default=dict)
+    scope: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     granted_by: Mapped[uuid.UUID | None]
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
@@ -85,7 +85,7 @@ class AuditEvent(Base):
     occurred_at: Mapped[datetime] = mapped_column(server_default=func.now(), default=utcnow)
     actor_id: Mapped[uuid.UUID | None]
     actor_name: Mapped[str | None] = mapped_column(String(80))
-    actor_roles: Mapped[list] = mapped_column(default=list)
+    actor_roles: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     action: Mapped[str] = mapped_column(String(80), index=True)
     resource_type: Mapped[str] = mapped_column(String(60))
     resource_id: Mapped[str | None] = mapped_column(String(80))
@@ -93,7 +93,7 @@ class AuditEvent(Base):
     reason: Mapped[str | None] = mapped_column(Text)
     correlation_id: Mapped[str | None] = mapped_column(String(64))
     ip: Mapped[str | None] = mapped_column(String(64))
-    change_summary: Mapped[dict] = mapped_column(default=dict)
+    change_summary: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     prev_hash: Mapped[str | None] = mapped_column(String(64))
     hash: Mapped[str | None] = mapped_column(String(64))
 
@@ -108,7 +108,7 @@ class Job(TenantScoped, Base):
         Index("ix_jobs_status_run_after", "status", "run_after"),
     )
     kind: Mapped[str] = mapped_column(String(60))
-    payload: Mapped[dict] = mapped_column(default=dict)
+    payload: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     status: Mapped[str] = mapped_column(String(20), default="queued")  # queued, running, succeeded, failed, dead, cancelled
     priority: Mapped[int] = mapped_column(Integer, default=100)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
@@ -119,8 +119,8 @@ class Job(TenantScoped, Base):
     locked_at: Mapped[datetime | None]
     started_at: Mapped[datetime | None]
     finished_at: Mapped[datetime | None]
-    progress: Mapped[dict] = mapped_column(default=dict)
-    result: Mapped[dict] = mapped_column(default=dict)
+    progress: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
+    result: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     last_error: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None]
 
@@ -131,7 +131,7 @@ class Notification(TenantScoped, Base):
     user_id: Mapped[uuid.UUID] = mapped_column(index=True)
     kind: Mapped[str] = mapped_column(String(60))
     title_key: Mapped[str] = mapped_column(String(120))
-    params: Mapped[dict] = mapped_column(default=dict)
+    params: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     link: Mapped[str | None] = mapped_column(String(300))
     read_at: Mapped[datetime | None]
 
@@ -145,7 +145,7 @@ class IdempotencyRecord(TenantScoped, Base):
     path: Mapped[str] = mapped_column(String(300))
     request_hash: Mapped[str] = mapped_column(String(64))
     status_code: Mapped[int] = mapped_column(Integer)
-    response: Mapped[dict] = mapped_column(default=dict)
+    response: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
 
 
 class Policy(TenantScoped, Base):
@@ -154,14 +154,14 @@ class Policy(TenantScoped, Base):
     name: Mapped[str] = mapped_column(String(80), default="fusion")
     version: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(30), default="draft")  # draft, pending_approval, approved, active, retired, rejected
-    config: Mapped[dict] = mapped_column(default=dict)
+    config: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     change_reason: Mapped[str | None] = mapped_column(Text)
     proposed_by: Mapped[uuid.UUID | None]
     approved_by: Mapped[uuid.UUID | None]
     approved_at: Mapped[datetime | None]
     activated_at: Mapped[datetime | None]
     effective_from: Mapped[datetime | None]
-    replay_result: Mapped[dict] = mapped_column(default=dict)
+    replay_result: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     based_on_version: Mapped[int | None] = mapped_column(Integer)
 
 

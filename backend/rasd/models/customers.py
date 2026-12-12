@@ -6,7 +6,7 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Date, Float, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, Float, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from rasd.models.base import Base, TenantScoped
@@ -114,7 +114,7 @@ class CustomerProfile(TenantScoped, Base):
     source_id: Mapped[uuid.UUID | None]
     change_reason: Mapped[str | None] = mapped_column(Text)
     # Per-field state: {"occupation": {"state": "present|missing|not_applicable|unknown", "source": "...", "verified_at": "..."}}
-    field_provenance: Mapped[dict] = mapped_column(default=dict)
+    field_provenance: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
 
 
 class Account(TenantScoped, Base):
@@ -188,8 +188,8 @@ class TradeRecord(TenantScoped, Base):
     invoice_document_id: Mapped[uuid.UUID | None]
     shipment_document_id: Mapped[uuid.UUID | None]
     # Field values as stated on each document; analysis compares them.
-    invoice_fields: Mapped[dict] = mapped_column(default=dict)
-    shipment_fields: Mapped[dict] = mapped_column(default=dict)
+    invoice_fields: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
+    shipment_fields: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     document_status: Mapped[str] = mapped_column(String(30), default="pending")  # complete, missing_invoice, missing_shipment, pending
     reconciliation_status: Mapped[str] = mapped_column(String(30), default="unreconciled")
 
@@ -220,7 +220,7 @@ class DigitalAssetEvent(TenantScoped, Base):
     amount_base: Mapped[Decimal]
     occurred_at: Mapped[datetime]
     provenance_status: Mapped[str] = mapped_column(String(20))  # documented, partial, missing, unavailable, conflicting
-    provenance: Mapped[dict] = mapped_column(default=dict)
+    provenance: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     verification_status: Mapped[str] = mapped_column(String(20), default="unverified")
 
 
