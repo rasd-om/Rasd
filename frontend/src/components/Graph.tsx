@@ -6,7 +6,7 @@ import { StatusChip } from "./ui"
 export type GNode = { id: string; kind: string; label: string; label_ar?: string | null; customer_id?: string; verification_status?: string; cp_type?: string }
 export type GEdge = {
   source: string; target: string; kind: string; ownership_pct?: number | null; verification_status?: string
-  evidence_id?: string | null; confidence?: number | null; count?: number; total_base?: number; score?: number; status?: string
+  evidence_id?: string | null; confidence?: string | null; count?: number; total_base?: number; score?: number; status?: string
 }
 
 const KIND_COLOR: Record<string, string> = {
