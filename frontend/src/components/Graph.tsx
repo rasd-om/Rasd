@@ -22,7 +22,7 @@ function layout(nodes: GNode[], edges: GEdge[], w: number, h: number) {
   const rings: Record<string, string[]> = { owns: [], identity: [], trade: [], payment: [] }
   const seen = new Set([center])
   for (const e of edges) {
-    const bucket = e.kind.startsWith("identity") ? "identity" : e.kind === "owns" || e.kind === "controls" ? "owns" : e.kind === "trade" ? "trade" : "payment"
+    const bucket = e.kind.startsWith("identity") ? "identity" : ["owns", "controls", "director_of"].includes(e.kind) ? "owns" : e.kind === "trade" ? "trade" : "payment"
     for (const n of [e.source, e.target]) {
       if (seen.has(n)) continue
       seen.add(n)
