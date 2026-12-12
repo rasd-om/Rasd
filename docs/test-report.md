@@ -100,6 +100,13 @@ The images were built with the development container's TLS proxy certificate inj
 sandbox intercepts HTTPS. That changes how packages are fetched during the build, not what is
 installed or how the application runs.
 
+**ARM64 (Apple Silicon).** The backend image was also built for `linux/arm64` under QEMU emulation
+and run: `uname -m` reports `aarch64`, the native extensions (psycopg, Argon2, cryptography,
+SQLAlchemy, pydantic-core) all import, the app assembles its 97 routes, a session without tenant
+context sees 0 customers while one with context sees 300, and `run_analysis` over those 300 produced
+270 monitor / 20 verification / 10 human review. Agent latency measured 6.3 ms p50 there versus
+0.06 ms on x86_64 — that gap is QEMU emulating ARM on an x86 host, not a property of ARM hardware.
+
 ## What is NOT tested
 
 Be aware of these gaps before trusting the suite.
