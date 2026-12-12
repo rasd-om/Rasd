@@ -12,3 +12,4 @@ storage/
 backend/storage/
 coverage/
 *.log
+frontend/dist/
