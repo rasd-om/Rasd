@@ -41,21 +41,19 @@ An honest list of what is unfinished, rough, or not verified. Nothing here is hi
 
 ## Not verified
 
-1. **Docker images have never been built.** The development container has no Docker daemon. The
-   Compose file passes `docker compose config`, and the Dockerfiles are written against standard
-   base images, but a first build may well need fixes. **Expect to debug step 2 of the README.**
-2. **CI has never run.** The workflow file is written but no push has executed it; the GitHub
-   Actions syntax is valid YAML but the job sequence is unproven.
-3. **The Arabic translation has not been reviewed by a native speaker.** Coverage and placeholder
+1. **CI has never run.** The workflow file is written but no push has executed it; the GitHub
+   Actions syntax is valid YAML but the job sequence is unproven. The same steps (lint, tests,
+   typecheck, build) were run by hand in the development container and pass.
+2. **The Arabic translation has not been reviewed by a native speaker.** Coverage and placeholder
    parity are tested automatically; wording quality, terminology consistency with Omani banking
    usage, and tone are not.
-4. **Accessibility is designed for but not audited.** Contrast ratios were chosen against WCAG AA,
+3. **Accessibility is designed for but not audited.** Contrast ratios were chosen against WCAG AA,
    focus is visible, risk is never encoded by colour alone, tabs are keyboard-navigable, dialogs
    trap focus and restore it. No automated axe or Lighthouse run is committed, and no screen-reader
    testing was done.
-5. **Load behaviour is unknown.** One process, one run, 50,000 customers in 117 seconds. Nothing is
+4. **Load behaviour is unknown.** One process, one run, 50,000 customers in 117 seconds. Nothing is
    known about ten concurrent analysts, connection-pool limits, or worker contention under load.
-6. **Migration downgrades are untested** against a populated database.
+5. **Migration downgrades are untested** against a populated database.
 
 ## Calibration honesty
 
