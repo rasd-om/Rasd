@@ -37,45 +37,49 @@ You need **Docker Desktop** (Windows/macOS) or Docker Engine with the Compose pl
 > On **macOS or Linux**, open **Terminal**.
 > Every command is run from the folder you cloned this repository into.
 
+### 0. Get the code and install Docker
+
+Install **Docker Desktop** from https://www.docker.com/products/docker-desktop/ and start it. Wait
+until its whale icon says *Engine running*.
+
+Then download this repository. If you have Git:
+
+```bash
+git clone https://github.com/sultanius24-ops/Ali-s-project.git
+```
+
+```bash
+cd Ali-s-project
+```
+
+No Git? On the GitHub page click the green **Code** button, choose **Download ZIP**, unzip it, then
+open PowerShell or Terminal in the unzipped folder.
+
 ### 1. Create your settings file
 
+This generates strong random secrets and writes them to a `.env` file. It also prints the password
+you will use to sign in — **write that down**.
+
 Windows (PowerShell):
 
 ```powershell
-Copy-Item .env.example .env
+.\scripts\setup.ps1
 ```
 
 macOS / Linux (Terminal):
 
 ```bash
-cp .env.example .env
+bash scripts/setup.sh
 ```
 
-Now open `.env` in a text editor and fill in every empty value. To generate strong secrets, run
-this in the same window:
-
-Windows (PowerShell):
+If PowerShell refuses to run the script, allow local scripts for this window only:
 
 ```powershell
-docker run --rm python:3.13-slim python -c "import secrets; print('RASD_SECRET_KEY=' + secrets.token_urlsafe(48))"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-macOS / Linux (Terminal):
-
-```bash
-docker run --rm python:3.13-slim python -c "import secrets; print('RASD_SECRET_KEY=' + secrets.token_urlsafe(48))"
-```
-
-For the field-encryption key (it must be a valid Fernet key):
-
-```bash
-docker run --rm python:3.13-slim sh -c "pip install -q cryptography && python -c 'from cryptography.fernet import Fernet; print(\"RASD_FIELD_ENCRYPTION_KEY=\" + Fernet.generate_key().decode())'"
-```
-
-Set the four database passwords (`POSTGRES_PASSWORD`, `RASD_OWNER_PASSWORD`, `RASD_APP_PASSWORD`,
-`RASD_EVAL_PASSWORD`) to any strong values you choose, and set `RASD_BOOTSTRAP_PASSWORD` to the
-password you want for the demo accounts — it must be at least 12 characters with upper case, lower
-case, a digit and a symbol, for example `Rasd-Demo-2026!x`.
+> Prefer to do it by hand? Copy `.env.example` to `.env` and fill in every empty value yourself.
+> `RASD_FIELD_ENCRYPTION_KEY` must be a Fernet key: 32 random bytes in URL-safe base64.
 
 ### 2. Start the database and build the images
 
