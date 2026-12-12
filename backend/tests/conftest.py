@@ -110,7 +110,9 @@ class Api:
 
 
 @pytest.fixture(scope="session")
-def app():
+def app(world):
+    """Depends on `world` so the schema exists before any request is served: the readiness
+    endpoint reads alembic_version, which only exists once migrations have run."""
     from rasd.main import create_app
 
     return create_app()
