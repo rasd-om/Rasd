@@ -200,7 +200,8 @@ in order of preference:
 
 1. **A private network, such as Tailscale** (free for personal use). Install it on your computer and
    your devices; they then reach each other from anywhere as if on the same Wi-Fi, and nobody else
-   can. No public address, no exposure. This is the right choice for a demo.
+   can. No public address, no exposure. This is the right choice for a demo. Step-by-step:
+   [docs/remote-access.md](docs/remote-access.md).
 2. **A cloud server.** Only after the hardening in
    [docs/security-limitations.md](docs/security-limitations.md) is done — at minimum HTTPS, secrets
    in a vault, `RASD_ENVIRONMENT=production` with MFA enforced, and the audit log shipped
@@ -306,6 +307,7 @@ docs/               Traceability, decisions, limitations, known issues, reports
 ## Documentation
 
 - [docs/walkthrough.md](docs/walkthrough.md) — **a guided tour of the running system, start here**
+- [docs/remote-access.md](docs/remote-access.md) — open it from your phone, anywhere, privately
 - [docs/architecture.md](docs/architecture.md) — how the pieces fit together
 - [docs/traceability.md](docs/traceability.md) — specification requirement → where it is implemented → how it was verified
 - [docs/adr/](docs/adr/) — the significant engineering decisions and why
