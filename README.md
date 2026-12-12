@@ -115,7 +115,19 @@ docker compose run --rm api python -m rasd.cli generate --tenant SYNBANK
 docker compose run --rm api python -m rasd.cli analyze --tenant SYNBANK
 ```
 
-### 7. Open the application
+### 7. Seed some workflow state (optional but recommended)
+
+```bash
+docker compose run --rm api python -m rasd.cli demo --tenant SYNBANK
+```
+
+Without this, every case sits untouched in the queue. This moves about forty of them through the
+real workflow — assigned to analysts, some under review, some verification requests waiting in the
+branch inboxes, a couple of branch responses awaiting review, a few report drafts and a few closures
+waiting for a manager — so each role has something to look at when you sign in. It uses the same
+services the API uses, so every rule and every audit entry applies.
+
+### 8. Open the application
 
 Go to **http://localhost:8080** in your browser and sign in.
 
@@ -134,7 +146,7 @@ Go to **http://localhost:8080** in your browser and sign in.
 Use the globe button in the top bar to switch between **العربية** and **English**. The whole
 interface mirrors to right-to-left in Arabic.
 
-### 8. Run the benchmark (optional, about 1 minute)
+### 9. Run the benchmark (optional, about 1 minute)
 
 ```bash
 docker compose run --rm api python -m rasd.cli benchmark --split test

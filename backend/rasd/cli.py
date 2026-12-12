@@ -13,7 +13,7 @@ import sys
 import uuid
 from datetime import UTC, date, datetime
 
-from sqlalchemy import text
+from sqlalchemy import func, text
 
 from rasd.config import get_settings
 from rasd.db import get_owner_engine, new_session
@@ -170,6 +170,120 @@ def cmd_benchmark(args) -> None:
         db.close()
 
 
+def _principal_for(db, username: str):
+    """Build a Principal for a seeded user so the demo exercises the real service rules."""
+    from sqlalchemy import select
+
+    from rasd.api.common import Principal
+    from rasd.models import Tenant, User, UserRole
+    from rasd.security.rbac import permissions_for
+
+    user = db.scalar(select(User).where(User.username == username))
+    if user is None:
+        sys.exit(f"Unknown user {username}; run bootstrap first")
+    tenant = db.get(Tenant, user.tenant_id)
+    roles = list(db.scalars(select(UserRole.role).where(UserRole.user_id == user.id, UserRole.active.is_(True))))
+    return Principal(
+        user_id=user.id, tenant_id=tenant.id, username=user.username, display_name=user.display_name,
+        roles=roles, permissions=permissions_for(roles), session_id=uuid.uuid4(),
+        tenant_is_synthetic=tenant.is_synthetic, tenant_is_platform=tenant.is_platform, tenant_name=tenant.name,
+        branch_code=user.branch_code, mfa_enabled=user.mfa_enabled, mfa_passed=True,
+        must_change_password=False, locale=user.locale,
+    )
+
+
+def cmd_demo(args) -> None:
+    """Move a handful of cases through the real workflow so the demo tenant is not empty.
+
+    Everything here goes through the same services the API uses, so separation of duties,
+    assignment rules and the audit trail all apply.
+    """
+    from sqlalchemy import select
+
+    from rasd.models import Case, Customer, VerificationRequest, VerificationResponse
+    from rasd.services import cases as case_svc
+    from rasd.services import reports as report_svc
+    from rasd.services import verification as vr_svc
+
+    tid = _tenant(args.tenant)
+    db = new_session(tid)
+    out = {"assigned": 0, "under_review": 0, "verification_requested": 0, "branch_responded": 0,
+           "verification_accepted": 0, "reports_drafted": 0, "proposed_closure": 0}
+    try:
+        p_senior = _principal_for(db, args.prefix + "senior1")
+        analysts = [_principal_for(db, args.prefix + n) for n in ("analyst1", "analyst2")]
+        # Only two branch officers exist in the seeded tenant, so demo requests rotate between them
+        # regardless of which of the thirty branches the customer belongs to.
+        branches = [_principal_for(db, args.prefix + n) for n in ("branch1", "branch2")]
+        answered = requested = 0
+        cases = list(db.scalars(select(Case).where(Case.tenant_id == tid, Case.status == "new")
+                                .order_by(Case.sla_due_at).limit(args.count)))
+        if not cases:
+            sys.exit("No new cases found; run `analyze` first")
+        for i, case in enumerate(cases):
+            analyst = analysts[i % len(analysts)]
+            case_svc.transition(db, p_senior, case, "assign", expected_version=case.lock_version,
+                                reason="إسناد ضمن تهيئة العرض التجريبي. Assigned during demo seeding.", payload={"assignee_id": str(analyst.user_id)})
+            out["assigned"] += 1
+            db.commit()
+            if i % 4 == 0:
+                continue  # leave some cases sitting in the queue, as they would be in real life
+            case_svc.transition(db, analyst, case, "start_review", expected_version=case.lock_version,
+                                reason=None, payload={})
+            out["under_review"] += 1
+            db.commit()
+            customer = db.get(Customer, case.customer_id)
+            if i % 3 == 0:
+                requested += 1
+                officer = branches[requested % len(branches)]
+                vr = vr_svc.create_request(
+                    db, analyst, customer_id=customer.id, case_id=case.id,
+                    fields=["source_of_funds"], documents=[], reason_code="kyc_refresh",
+                    instructions="يرجى تأكيد مصدر أموال العميل مع ذكر المستند الداعم. "
+                                 "Please confirm the customer's source of funds and note the supporting document.",
+                    due_days=5, quality_issue_ids=[], recipient_id=officer.user_id)
+                out["verification_requested"] += 1
+                db.commit()
+                if requested % 3 == 0:  # some requests already answered by the branch
+                    resp = vr_svc.submit_response(
+                        db, officer, vr,
+                        field_values={"source_of_funds": "salary"}, unavailable={},
+                        explanation="تم التأكيد مع العميل في الفرع والاطلاع على كشف الراتب. "
+                                    "Confirmed with the customer in branch; payslip seen.", document_ids=[])
+                    out["branch_responded"] += 1
+                    db.commit()
+                    answered += 1
+                    if answered % 3 == 1:  # and one of those already reviewed and accepted
+                        # The case owner reviews: they are not the responder (the branch officer is),
+                        # so separation of duties holds, and they can see the case.
+                        vr_svc.review_response(db, analyst, resp, decision="accept",
+                                               reason="مطابق لكشف الراتب المحفوظ؛ تم تحديث الملف. "
+                                                      "Matches the payslip on file; the profile was updated.")
+                        out["verification_accepted"] += 1
+                        db.commit()
+                continue
+            if i % 5 == 0:
+                report_svc.create_draft(db, analyst, case, "internal_summary")
+                out["reports_drafted"] += 1
+                db.commit()
+            if i % 7 == 0:
+                case_svc.transition(db, analyst, case, "propose_closure", expected_version=case.lock_version,
+                                    reason="النشاط متوافق مع الملف المُصرّح به للعميل. "
+                                           "Activity is consistent with the customer's declared profile.",
+                                    payload={"outcome": "no_further_action"})
+                out["proposed_closure"] += 1
+                db.commit()
+        pending = db.scalar(select(func.count()).select_from(VerificationRequest)
+                            .where(VerificationRequest.tenant_id == tid, VerificationRequest.status == "open"))
+        responses = db.scalar(select(func.count()).select_from(VerificationResponse)
+                              .where(VerificationResponse.tenant_id == tid, VerificationResponse.review_status == "pending"))
+        out["branch_inbox_open"] = pending
+        out["awaiting_analyst_review"] = responses
+    finally:
+        db.close()
+    print(json.dumps(out, indent=2))
+
+
 def cmd_worker(args) -> None:
     from rasd.services.jobs import run_worker
 
@@ -216,6 +330,11 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--tenant", default="SYNBANK")
     b.add_argument("--split", default="test", choices=["train", "validation", "test", "all"])
     b.set_defaults(fn=cmd_benchmark)
+    d = sub.add_parser("demo", help="move some cases through the workflow so the demo is not empty")
+    d.add_argument("--tenant", default="SYNBANK")
+    d.add_argument("--count", type=int, default=40)
+    d.add_argument("--prefix", default="", help="username prefix, for test tenants")
+    d.set_defaults(fn=cmd_demo)
     sub.add_parser("worker").set_defaults(fn=cmd_worker)
     sub.add_parser("drain").set_defaults(fn=cmd_drain)
     args = ap.parse_args(argv)
