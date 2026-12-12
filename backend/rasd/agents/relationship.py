@@ -29,22 +29,22 @@ def _trade_ev(t: dict) -> EvidenceSpec:
 def _ownership(ctx: BatchContext, c: CustomerContext, out: AgentOutput) -> None:
     today = ctx.as_of.date()
     entity_id = c.customer["entity_id"]
-    current = [l for l in c.links if l["valid_to"] is None or l["valid_to"] >= today]
-    historical = [l for l in c.links if l not in current]
+    current = [lk for lk in c.links if lk["valid_to"] is None or lk["valid_to"] >= today]
+    historical = [lk for lk in c.links if lk not in current]
     if historical:
         out.notes.append(f"historical_links:{len(historical)}")
-    owners_of_me = [l for l in current if l["dst_entity_id"] == entity_id and l["link_type"] == "owns"]
+    owners_of_me = [lk for lk in current if lk["dst_entity_id"] == entity_id and lk["link_type"] == "owns"]
     by_owner: dict = defaultdict(list)
-    for l in owners_of_me:
-        by_owner[l["src_entity_id"]].append(l)
+    for lk in owners_of_me:
+        by_owner[lk["src_entity_id"]].append(lk)
     conflicts = []
     for owner, links in by_owner.items():
-        pcts = {float(l["ownership_pct"]) for l in links if l["ownership_pct"] is not None}
+        pcts = {float(lk["ownership_pct"]) for lk in links if lk["ownership_pct"] is not None}
         if len(pcts) > 1:
-            conflicts.append({"owner": str(owner), "values": sorted(pcts), "links": [str(l["id"]) for l in links]})
+            conflicts.append({"owner": str(owner), "values": sorted(pcts), "links": [str(lk["id"]) for lk in links]})
     known_total = sum(
-        max(float(l["ownership_pct"]) for l in ls if l["ownership_pct"] is not None)
-        for ls in by_owner.values() if any(l["ownership_pct"] is not None for l in ls)
+        max(float(lk["ownership_pct"]) for lk in ls if lk["ownership_pct"] is not None)
+        for ls in by_owner.values() if any(lk["ownership_pct"] is not None for lk in ls)
     )
     if known_total > 100.5:
         conflicts.append({"total_pct": round(known_total, 2)})
@@ -54,15 +54,15 @@ def _ownership(ctx: BatchContext, c: CustomerContext, out: AgentOutput) -> None:
             direction="supporting", route_hint="human_review", next_action="review_ownership_evidence",
             strength=0.8, params={"conflicts": conflicts[:5]},
             evidence=[
-                EvidenceSpec(kind="entity_link", source_table="entity_links", source_record_id=str(l["id"]),
-                             observed_at=l["created_at"], summary_key="evidence.ownership_link",
-                             params={"owner": l["src_name"], "pct": str(l["ownership_pct"]) if l["ownership_pct"] is not None else None,
-                                     "status": l["verification_status"]},
-                             verification_status=l["verification_status"])
-                for l in owners_of_me[:6]
+                EvidenceSpec(kind="entity_link", source_table="entity_links", source_record_id=str(lk["id"]),
+                             observed_at=lk["created_at"], summary_key="evidence.ownership_link",
+                             params={"owner": lk["src_name"], "pct": str(lk["ownership_pct"]) if lk["ownership_pct"] is not None else None,
+                                     "status": lk["verification_status"]},
+                             verification_status=lk["verification_status"])
+                for lk in owners_of_me[:6]
             ],
         ))
-    unknown = [l for l in owners_of_me if l["ownership_pct"] is None and l["verification_status"] != "verified"]
+    unknown = [lk for lk in owners_of_me if lk["ownership_pct"] is None and lk["verification_status"] != "verified"]
     if c.customer["entity_type"] == "business" and (unknown or not owners_of_me):
         out.missing_fields.append("beneficial_ownership")
         out.signals.append(Signal(
