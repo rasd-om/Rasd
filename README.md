@@ -166,6 +166,47 @@ docker compose run --rm api python -m rasd.cli benchmark --split test
 Or sign in as `simop1` and use the **Simulation lab** screen. Results are explained in
 [docs/benchmark-report.md](docs/benchmark-report.md).
 
+### Using it from your iPad or phone
+
+The interface works on phones and tablets. While it runs on your computer, any device **on the same
+Wi-Fi** can open it.
+
+Find your computer's address. On a Mac, in Terminal:
+
+```bash
+ipconfig getifaddr en0
+```
+
+On Windows, in PowerShell:
+
+```powershell
+(Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias Wi-Fi).IPAddress
+```
+
+It prints something like `192.168.1.24`. On the iPad or phone, open Safari or Chrome and go to
+`http://192.168.1.24:8080` — using your own number.
+
+If it does not load, your computer's firewall is blocking it. On a Mac: System Settings → Network →
+Firewall, and allow Docker. On Windows, allow Docker when the firewall prompt appears.
+
+This only works **on your own network**. Reaching it from anywhere on the internet is a different
+matter — see *Access from anywhere* below.
+
+### Access from anywhere
+
+GitHub stores the code; it cannot run the application, which needs a database, a server and a
+background worker. To open RASD from anywhere you need it running somewhere reachable. Two ways,
+in order of preference:
+
+1. **A private network, such as Tailscale** (free for personal use). Install it on your computer and
+   your devices; they then reach each other from anywhere as if on the same Wi-Fi, and nobody else
+   can. No public address, no exposure. This is the right choice for a demo.
+2. **A cloud server.** Only after the hardening in
+   [docs/security-limitations.md](docs/security-limitations.md) is done — at minimum HTTPS, secrets
+   in a vault, `RASD_ENVIRONMENT=production` with MFA enforced, and the audit log shipped
+   off-server. Do **not** put this build on a public address as it stands: it serves plain HTTP and
+   has not been penetration-tested.
+
 ### Stopping
 
 ```bash
