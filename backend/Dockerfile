@@ -1,0 +1,22 @@
+# Backend image: API and worker share this image; the command selects the role.
+FROM python:3.13-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+FROM base AS deps
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir . && pip install --no-cache-dir "uvicorn[standard]>=0.30"
+
+FROM base AS runtime
+COPY --from=deps /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
+COPY --from=deps /usr/local/bin /usr/local/bin
+COPY . /app
+# Run as a non-root user; the storage directory is the only writable path needed.
+RUN useradd --system --uid 10001 --create-home rasd \
+ && mkdir -p /var/lib/rasd/storage && chown -R rasd:rasd /var/lib/rasd /app
+USER rasd
+ENV RASD_STORAGE_DIR=/var/lib/rasd/storage
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live', timeout=4).status==200 else 1)"
+CMD ["uvicorn", "rasd.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
