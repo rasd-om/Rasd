@@ -115,8 +115,9 @@ def skeleton(text: str) -> str:
     return " ".join(skeleton_tokens(text))
 
 
-def name_similarity(a: str, b: str) -> float:
-    """Order-insensitive token similarity of skeletons in [0, 1]."""
+def name_similarity(a: str, b: str, min_token: float = 0.0) -> float:
+    """Order-insensitive token similarity of skeletons in [0, 1]. With ``min_token`` every token of the
+    shorter name must match a token of the other at least that closely, otherwise 0 is returned."""
     ta, tb = skeleton_tokens(a), skeleton_tokens(b)
     if not ta or not tb:
         return 0.0
@@ -134,6 +135,8 @@ def name_similarity(a: str, b: str) -> float:
                 best, best_j = r, j
         if best_j >= 0:
             used.add(best_j)
+        if best < min_token:
+            return 0.0
         total += best
     coverage = len(ta) / len(tb)
     return round((total / len(ta)) * (0.75 + 0.25 * coverage), 4)

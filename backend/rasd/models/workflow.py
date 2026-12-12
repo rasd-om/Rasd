@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, Float, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, Float, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from rasd.models.base import Base, TenantScoped
@@ -24,7 +24,7 @@ class IngestionBatch(TenantScoped, Base):
     checksum: Mapped[str] = mapped_column(String(64))
     schema_version: Mapped[str] = mapped_column(String(20), default="1")
     status: Mapped[str] = mapped_column(String(20), default="staged")  # staged, validated, committing, committed, failed, rejected
-    mapping: Mapped[dict] = mapped_column(default=dict)
+    mapping: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     rows_total: Mapped[int] = mapped_column(Integer, default=0)
     rows_valid: Mapped[int] = mapped_column(Integer, default=0)
     rows_rejected: Mapped[int] = mapped_column(Integer, default=0)
@@ -46,7 +46,7 @@ class IngestionError(TenantScoped, Base):
     error_code: Mapped[str] = mapped_column(String(40))
     field: Mapped[str | None] = mapped_column(String(80))
     message: Mapped[str] = mapped_column(Text)
-    raw: Mapped[dict] = mapped_column(default=dict)
+    raw: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
 
 
 class DataQualityIssue(TenantScoped, Base):
@@ -84,7 +84,7 @@ class Document(TenantScoped, Base):
     checksum: Mapped[str] = mapped_column(String(64), index=True)
     source: Mapped[str] = mapped_column(String(60))
     classification: Mapped[str] = mapped_column(String(30), default="confidential")
-    access_scope: Mapped[dict] = mapped_column(default=dict)  # {"case_id":..., "verification_request_id":...}
+    access_scope: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))  # {"case_id":..., "verification_request_id":...}
     retention_until: Mapped[datetime | None]
     uploaded_by: Mapped[uuid.UUID | None]
     scan_status: Mapped[str] = mapped_column(String(30), default="pending")  # pending, clean, basic_checks_passed, rejected
@@ -105,8 +105,8 @@ class Evidence(TenantScoped, Base):
     source_version: Mapped[int | None] = mapped_column(Integer)
     document_id: Mapped[uuid.UUID | None]
     observed_at: Mapped[datetime]
-    summary: Mapped[dict] = mapped_column(default=dict)  # {"key": i18n key, "params": {...}}
-    data: Mapped[dict] = mapped_column(default=dict)
+    summary: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))  # {"key": i18n key, "params": {...}}
+    data: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     verification_status: Mapped[str] = mapped_column(String(20), default="unverified")
     verified_by: Mapped[uuid.UUID | None]
     verified_at: Mapped[datetime | None]
@@ -126,11 +126,11 @@ class BehaviorSnapshot(TenantScoped, Base):
     feature_version: Mapped[str] = mapped_column(String(20))
     window_start: Mapped[datetime]
     window_end: Mapped[datetime]
-    baseline: Mapped[dict] = mapped_column(default=dict)
+    baseline: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     uncertainty: Mapped[str] = mapped_column(String(12))
     status: Mapped[str] = mapped_column(String(20), default="active")  # active, proposed, superseded, rejected
     basis: Mapped[str] = mapped_column(String(40), default="historical")  # historical, approved_context_change
-    last_verified_context: Mapped[dict] = mapped_column(default=dict)
+    last_verified_context: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     proposed_by: Mapped[uuid.UUID | None]
     approved_by: Mapped[uuid.UUID | None]
     approved_at: Mapped[datetime | None]
@@ -150,8 +150,8 @@ class IdentityCandidate(TenantScoped, Base):
     match_kind: Mapped[str] = mapped_column(String(30))  # exact_identifier, name_similarity, identifier_conflict, screening
     score: Mapped[float] = mapped_column(Float)
     confidence: Mapped[str] = mapped_column(String(12))
-    matched_fields: Mapped[list] = mapped_column(default=list)
-    conflicts: Mapped[list] = mapped_column(default=list)
+    matched_fields: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    conflicts: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     status: Mapped[str] = mapped_column(String(30), default="pending")  # pending, confirmed, rejected, verification_requested
     decided_by: Mapped[uuid.UUID | None]
     decided_at: Mapped[datetime | None]
@@ -170,7 +170,7 @@ class AnalysisRun(TenantScoped, Base):
     status: Mapped[str] = mapped_column(String(20), default="running")  # running, completed, partial, failed
     policy_version: Mapped[int] = mapped_column(Integer)
     engine_version: Mapped[str] = mapped_column(String(20))
-    input_snapshot: Mapped[dict] = mapped_column(default=dict)
+    input_snapshot: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     job_id: Mapped[uuid.UUID | None]
     batch_ref: Mapped[str | None] = mapped_column(String(80), index=True)
     started_at: Mapped[datetime]
@@ -185,10 +185,10 @@ class AgentResult(TenantScoped, Base):
     agent: Mapped[str] = mapped_column(String(30))  # identity, relationship, behavior
     agent_version: Mapped[str] = mapped_column(String(20))
     status: Mapped[str] = mapped_column(String(20))  # ok, abstained, degraded, failed
-    signals: Mapped[list] = mapped_column(default=list)
-    evidence_ids: Mapped[list] = mapped_column(default=list)
-    counterevidence_ids: Mapped[list] = mapped_column(default=list)
-    missing_fields: Mapped[list] = mapped_column(default=list)
+    signals: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    evidence_ids: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    counterevidence_ids: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    missing_fields: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     uncertainty: Mapped[str] = mapped_column(String(12))
     recommended_next_action: Mapped[str | None] = mapped_column(String(60))
     duration_ms: Mapped[float] = mapped_column(Float, default=0)
@@ -207,10 +207,10 @@ class RiskAssessment(TenantScoped, Base):
     route: Mapped[str] = mapped_column(String(30))  # monitor, verification_needed, human_review
     priority: Mapped[str] = mapped_column(String(30))  # monitor, verification_needed, routine_review, priority_review, urgent
     recommended_next_action: Mapped[str] = mapped_column(String(60))
-    categories: Mapped[list] = mapped_column(default=list)
-    rationale: Mapped[list] = mapped_column(default=list)
-    contradictions: Mapped[list] = mapped_column(default=list)
-    degraded_agents: Mapped[list] = mapped_column(default=list)
+    categories: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    rationale: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    contradictions: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    degraded_agents: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     is_current: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
@@ -226,7 +226,7 @@ class Alert(TenantScoped, Base):
     priority: Mapped[str] = mapped_column(String(30))
     status: Mapped[str] = mapped_column(String(20), default="open")  # open, in_case, closed
     title_key: Mapped[str] = mapped_column(String(120))
-    details: Mapped[dict] = mapped_column(default=dict)
+    details: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     run_id: Mapped[uuid.UUID | None]
     assessment_id: Mapped[uuid.UUID | None]
     dedup_key: Mapped[str] = mapped_column(String(200), index=True)
@@ -249,7 +249,7 @@ class Case(TenantScoped, Base):
     customer_id: Mapped[uuid.UUID] = mapped_column(index=True)
     status: Mapped[str] = mapped_column(String(30), default="new")
     priority: Mapped[str] = mapped_column(String(30))
-    categories: Mapped[list] = mapped_column(default=list)
+    categories: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     owner_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     opened_at: Mapped[datetime]
     sla_due_at: Mapped[datetime]
@@ -286,7 +286,7 @@ class CaseEvent(TenantScoped, Base):
     to_status: Mapped[str | None] = mapped_column(String(30))
     actor_id: Mapped[uuid.UUID | None]
     reason: Mapped[str | None] = mapped_column(Text)
-    data: Mapped[dict] = mapped_column(default=dict)
+    data: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
 
 
 class CaseAssignment(TenantScoped, Base):
@@ -341,9 +341,9 @@ class VerificationRequest(TenantScoped, Base):
     reference: Mapped[str] = mapped_column(String(30))
     customer_id: Mapped[uuid.UUID] = mapped_column(index=True)
     case_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
-    quality_issue_ids: Mapped[list] = mapped_column(default=list)
-    requested_fields: Mapped[list] = mapped_column(default=list)
-    requested_documents: Mapped[list] = mapped_column(default=list)
+    quality_issue_ids: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    requested_fields: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
+    requested_documents: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     instructions: Mapped[str | None] = mapped_column(Text)  # minimal, non-confidential context for branch
     reason_code: Mapped[str] = mapped_column(String(60))
     recipient_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
@@ -360,10 +360,10 @@ class VerificationResponse(TenantScoped, Base):
     __tenant_fks__ = (("request_id", "verification_requests", "CASCADE"),)
     request_id: Mapped[uuid.UUID] = mapped_column(index=True)
     responder_id: Mapped[uuid.UUID]
-    field_values: Mapped[dict] = mapped_column(default=dict)
-    unavailable_fields: Mapped[dict] = mapped_column(default=dict)  # field -> explanation
+    field_values: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
+    unavailable_fields: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))  # field -> explanation
     explanation: Mapped[str | None] = mapped_column(Text)
-    document_ids: Mapped[list] = mapped_column(default=list)
+    document_ids: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     review_status: Mapped[str] = mapped_column(String(20), default="pending")  # pending, accepted, rejected
     reviewer_id: Mapped[uuid.UUID | None]
     reviewed_at: Mapped[datetime | None]
@@ -394,8 +394,8 @@ class ReportVersion(TenantScoped, Base):
     __extra_args__ = (UniqueConstraint("tenant_id", "report_id", "version", name="uq_report_version"),)
     report_id: Mapped[uuid.UUID] = mapped_column(index=True)
     version: Mapped[int] = mapped_column(Integer)
-    content: Mapped[dict] = mapped_column(default=dict)
-    evidence_refs: Mapped[list] = mapped_column(default=list)
+    content: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
+    evidence_refs: Mapped[list] = mapped_column(default=list, server_default=text("'[]'"))
     author_id: Mapped[uuid.UUID]
     change_note: Mapped[str | None] = mapped_column(Text)
     generated_by: Mapped[str] = mapped_column(String(30), default="template")  # template, analyst
@@ -433,9 +433,9 @@ class SimulationRun(TenantScoped, Base):
     policy_version: Mapped[int] = mapped_column(Integer)
     split: Mapped[str] = mapped_column(String(20), default="test")
     status: Mapped[str] = mapped_column(String(20), default="queued")
-    params: Mapped[dict] = mapped_column(default=dict)
-    progress: Mapped[dict] = mapped_column(default=dict)
-    hardware: Mapped[dict] = mapped_column(default=dict)
+    params: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
+    progress: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
+    hardware: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))
     job_id: Mapped[uuid.UUID | None]
     created_by: Mapped[uuid.UUID | None]
     started_at: Mapped[datetime | None]
@@ -454,4 +454,4 @@ class BenchmarkResult(TenantScoped, Base):
     fp: Mapped[int] = mapped_column(Integer)
     tn: Mapped[int] = mapped_column(Integer)
     fn: Mapped[int] = mapped_column(Integer)
-    metrics: Mapped[dict] = mapped_column(default=dict)
+    metrics: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'"))

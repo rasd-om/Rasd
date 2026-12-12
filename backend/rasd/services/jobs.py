@@ -6,6 +6,7 @@ transactional-outbox semantics without a second broker. See docs/adr/0002-job-qu
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import socket
@@ -78,7 +79,7 @@ def set_progress(db: Session, job_id: uuid.UUID | None, **progress) -> None:
     s = new_session(tenant_id)
     try:
         s.execute(text("UPDATE jobs SET progress = progress || CAST(:p AS jsonb), updated_at = now() WHERE id = :id"),
-                  {"p": __import__("json").dumps(progress, default=str), "id": job_id})
+                  {"p": json.dumps(progress, default=str), "id": job_id})
         s.commit()
     finally:
         s.close()

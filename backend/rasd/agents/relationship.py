@@ -8,6 +8,7 @@ deterministic per source record and fusion de-duplicates on them).
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from datetime import timedelta
 
@@ -81,14 +82,18 @@ def _trade(ctx: BatchContext, c: CustomerContext, out: AgentOutput) -> None:
         ev = _trade_ev(t)
         payments = c.trade_payments.get(t["id"], [])
         declared = float(t["declared_amount_base"])
-        # documentary completeness
-        if t["invoice_document_id"] is None:
+        ref_date = t["invoice_date"] or t["shipment_date"]
+        mature = ref_date is not None and ref_date < (ctx.as_of - grace).date()
+        # documentary completeness (documents may legitimately arrive within the grace period)
+        if not mature and (t["invoice_document_id"] is None or t["shipment_document_id"] is None):
+            out.notes.append(f"documents_pending:{t['external_id']}")
+        if mature and t["invoice_document_id"] is None:
             out.signals.append(Signal(
                 code="trade.missing_invoice", agent="relationship", kind="quality", category="tbml", direction="neutral",
                 route_hint="verification_needed", next_action="request_trade_document", params={"trade": t["external_id"]},
                 evidence=[ev], missing=["invoice"],
             ))
-        if t["shipment_document_id"] is None:
+        if mature and t["shipment_document_id"] is None:
             out.signals.append(Signal(
                 code="trade.missing_shipment_evidence", agent="relationship", kind="quality", category="tbml",
                 direction="neutral", route_hint="verification_needed", next_action="request_trade_document",
@@ -127,7 +132,7 @@ def _trade(ctx: BatchContext, c: CustomerContext, out: AgentOutput) -> None:
                 out.signals.append(Signal(
                     code="trade.amount_mismatch", agent="relationship", kind="risk", category="tbml",
                     direction="supporting", route_hint="human_review", next_action="reconcile_trade_payment",
-                    strength=min(1.0, 0.4 + abs(paid - declared) / declared),
+                    strength=min(1.0, 0.6 + abs(paid - declared) / declared),
                     params={"trade": t["external_id"], "declared_base": round(declared, 3), "paid_base": round(paid, 3)},
                     evidence=[ev] + [EvidenceSpec(kind="transaction", source_table="transactions",
                                                   source_record_id=str(p["transaction_id"]), observed_at=p["booked_at"],
@@ -145,8 +150,7 @@ def _trade(ctx: BatchContext, c: CustomerContext, out: AgentOutput) -> None:
                     strength=0.7, params={"trade": t["external_id"]}, evidence=[ev],
                 ))
         else:
-            ref_date = t["invoice_date"] or t["shipment_date"]
-            if ref_date is not None and ref_date < (ctx.as_of - grace).date():
+            if mature:
                 out.signals.append(Signal(
                     code="trade.unreconciled_payment", agent="relationship", kind="quality", category="tbml",
                     direction="neutral", route_hint="verification_needed", next_action="link_trade_payment",
@@ -161,7 +165,7 @@ def _trade(ctx: BatchContext, c: CustomerContext, out: AgentOutput) -> None:
                 out.signals.append(Signal(
                     code="trade.price_anomaly", agent="relationship", kind="risk", category="tbml",
                     direction="supporting", route_hint="human_review", next_action="review_trade_pricing",
-                    strength=min(1.0, 0.3 + abs(ratio - 1) / 10), confidence="low",
+                    strength=min(1.0, 0.4 + abs(math.log(ratio)) / 3), confidence="low",
                     params={"trade": t["external_id"], "unit_price": round(unit, 3), "peer_median": round(med, 3),
                             "ratio": round(ratio, 2)},
                     evidence=[ev],

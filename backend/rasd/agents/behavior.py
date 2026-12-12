@@ -163,7 +163,7 @@ def run(ctx: BatchContext, c: CustomerContext) -> AgentOutput:
     out.signals.append(Signal(
         code="behavior.unexplained_deviation", agent="behavior", kind="risk", category="aml", direction="supporting",
         route_hint="human_review", next_action="human_review_with_context_request",
-        strength=min(1.0, 0.55 + 0.05 * (ratio - bpol["deviation_ratio"])), confidence="medium",
+        strength=min(1.0, 0.7 + 0.05 * (ratio - bpol["deviation_ratio"])), confidence="medium",
         params=out.side_effects["features"], evidence=[agg_ev],
     ))
     declared = (c.profile or {}).get("expected_monthly_volume")
