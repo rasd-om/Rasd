@@ -285,7 +285,7 @@ export function CaseWorkspacePage() {
       )}
 
       {action && (
-        <TransitionDialog caseId={id} action={action} version={c.lock_version} customerId={d.customer.id}
+        <TransitionDialog caseId={id} action={action} version={c.lock_version} customerId={d.customer.id} proposedOutcome={c.proposed_outcome}
           onDone={() => { invalidate(); qc.invalidateQueries({ queryKey: ["committee-queue"] }) }} onClose={() => setAction(null)} />
       )}
       {verifyOpen && <VerificationRequestDialog customerId={d.customer.id} caseId={id} onClose={() => { setVerifyOpen(false); invalidate() }} />}

@@ -87,13 +87,14 @@ export function CasesPage() {
 
 // ----------------------------------------------------------------- transition dialog
 
-type ActionProps = { caseId: string; action: string; version: number; customerId: string; onDone: () => void; onClose: () => void }
+type ActionProps = { caseId: string; action: string; version: number; customerId: string; proposedOutcome?: string | null; onDone: () => void; onClose: () => void }
 
-function TransitionDialog({ caseId, action, version, onDone, onClose }: ActionProps) {
+function TransitionDialog({ caseId, action, version, proposedOutcome, onDone, onClose }: ActionProps) {
   const { t } = useI18n()
   const [assignee, setAssignee] = useState("")
   const [priority, setPriority] = useState("")
-  const [outcome, setOutcome] = useState("")
+  // An approver confirms the analyst's proposed outcome (and may still change it), rather than re-entering it.
+  const [outcome, setOutcome] = useState(action === "propose_closure" ? "" : proposedOutcome ?? "")
   const [members, setMembers] = useState<string[]>([])
   const needsAssignee = action === "assign"
   const needsOutcome = ["propose_closure", "approve_closure", "finalize_committee"].includes(action)
