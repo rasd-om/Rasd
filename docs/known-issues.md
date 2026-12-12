@@ -16,7 +16,7 @@ An honest list of what is unfinished, rough, or not verified. Nothing here is hi
 | Saved searches and user-defined dashboards | Not implemented. |
 | Customer merge | Deliberately not implemented. Identity decisions are recorded and re-analysed; records are never merged automatically. |
 | Backup, restore, archival | Not implemented. |
-| Mobile application | Not implemented. The interface is responsive down to about 860 px but is designed for desktop work. |
+| Native mobile application | Not implemented, and not planned. The web interface works on phones and tablets (below 1000 px the navigation becomes a slide-in drawer), but sustained investigation work is designed for a desktop screen. |
 
 ## Rough edges
 

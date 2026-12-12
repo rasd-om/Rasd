@@ -118,6 +118,12 @@ Be aware of these gaps before trusting the suite.
   Concurrency limits, connection-pool exhaustion and worker contention are unmeasured.
 - **No penetration test.** No fuzzing, no authenticated attack simulation, no dependency
   supply-chain review beyond `pip-audit` and `npm audit` running advisory-only in CI.
+**Responsive layout.** Checked on emulated iPhone 15 Pro (393 px), iPhone SE (320 px), Pixel 7
+(412 px), iPad portrait (810 px) and iPad landscape (1080 px): no horizontal overflow at any size,
+no console errors, the navigation drawer hides by default and opens on every narrow viewport, and
+the sidebar stays permanently visible at 1080 px and above. Emulated viewports, not physical
+devices — touch ergonomics and real Safari/Chrome mobile behaviour are untested.
+
 - **No accessibility audit tooling.** Contrast ratios and focus order were designed to meet WCAG AA
   and checked by eye; no automated axe/Lighthouse run is committed.
 - **Docker images are not built in CI.** They were built and run by hand (see "Deployment
