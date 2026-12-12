@@ -1,0 +1,38 @@
+# Keep line endings correct on every platform.
+#
+# Why this matters: Git on Windows converts text files to CRLF on checkout by default.
+# Shell scripts here run inside Linux containers, where a CRLF shebang fails with
+# "/usr/bin/env: 'bash\r': No such file or directory" — which would stop the database
+# roles from ever being created. Forcing LF on these files prevents that.
+
+# Default: normalise to LF in the repository, check out LF everywhere.
+* text=auto eol=lf
+
+# Scripts executed inside Linux containers or by a Linux shell: always LF.
+*.sh            text eol=lf
+*.bash          text eol=lf
+Dockerfile      text eol=lf
+*.Dockerfile    text eol=lf
+.dockerignore   text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.conf          text eol=lf
+*.sql           text eol=lf
+.env.example    text eol=lf
+
+# PowerShell is a Windows-native tool; CRLF is its convention.
+*.ps1           text eol=crlf
+*.cmd           text eol=crlf
+*.bat           text eol=crlf
+
+# Binary files: never touch them.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.ico           binary
+*.pdf           binary
+*.woff          binary
+*.woff2         binary
+*.zip           binary
+*.docx          binary
