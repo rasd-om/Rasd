@@ -78,6 +78,26 @@ Reproduce with `cd backend && pytest -q` and `cd frontend && npm test`.
 - An identity decision never merges records — it records the decision and queues re-analysis; a
   second decision on the same candidate is refused.
 
+## Deployment verification
+
+The full Compose stack was brought up and exercised once, by hand, on 2026-12-12:
+
+- `docker compose up -d --build` → `db`, `redis`, `api`, `worker`, `web` all reach a healthy state.
+- `rasd.cli migrate` applied all four migrations to an empty database.
+- `rasd.cli bootstrap` created the three tenants and their users.
+- `rasd.cli generate --customers 2000` and `rasd.cli analyze` completed through the container.
+- `GET /api/v1/health/ready` reported `database: ok`, `schema_version: 0004` and
+  `rate_limiter: redis` — confirming the Redis-backed limiter is active in the stack, not the
+  in-process fallback.
+- Signing in through nginx on port 8080 worked, the Arabic interface rendered, and a deep link to
+  `/quality` resolved through the SPA fallback with no console errors.
+- A re-analysis queued from the API was claimed and completed by the **worker container** within
+  seconds, confirming the queue works across processes.
+
+The images were built with the development container's TLS proxy certificate injected, because this
+sandbox intercepts HTTPS. That changes how packages are fetched during the build, not what is
+installed or how the application runs.
+
 ## What is NOT tested
 
 Be aware of these gaps before trusting the suite.
@@ -91,8 +111,8 @@ Be aware of these gaps before trusting the suite.
   supply-chain review beyond `pip-audit` and `npm audit` running advisory-only in CI.
 - **No accessibility audit tooling.** Contrast ratios and focus order were designed to meet WCAG AA
   and checked by eye; no automated axe/Lighthouse run is committed.
-- **Docker images are not built in CI**, and could not be built in the development container
-  (no Docker daemon). The Compose file validates, but the images themselves are unverified.
+- **Docker images are not built in CI.** They were built and run by hand (see "Deployment
+  verification" below), but a change that breaks the build would not fail CI.
 - **Arabic translation quality** is asserted for *coverage* (every English key has an Arabic one,
   with matching placeholders) but not for correctness by a native-speaking reviewer.
 - **The `mypy` type check runs advisory-only** in CI because annotations are incomplete.

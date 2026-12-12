@@ -1,19 +1,27 @@
-# Backend image: API and worker share this image; the command selects the role.
+# Backend image: the API and the worker share this image; the command selects the role.
 FROM python:3.13-slim AS base
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 
+# Dependencies are installed from the manifest alone, so this layer is only rebuilt when
+# pyproject.toml changes, not on every source edit.
 FROM base AS deps
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir . && pip install --no-cache-dir "uvicorn[standard]>=0.30"
+RUN python - <<'PY' > /tmp/requirements.txt
+import tomllib
+with open("pyproject.toml", "rb") as f:
+    print("\n".join(tomllib.load(f)["project"]["dependencies"]))
+PY
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 FROM base AS runtime
 COPY --from=deps /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
 COPY --from=deps /usr/local/bin /usr/local/bin
 COPY . /app
-# Run as a non-root user; the storage directory is the only writable path needed.
+ENV PYTHONPATH=/app
+# Run as a non-root user; the storage directory is the only writable path the application needs.
 RUN useradd --system --uid 10001 --create-home rasd \
- && mkdir -p /var/lib/rasd/storage && chown -R rasd:rasd /var/lib/rasd /app
+ && mkdir -p /var/lib/rasd/storage && chown -R rasd:rasd /var/lib/rasd
 USER rasd
 ENV RASD_STORAGE_DIR=/var/lib/rasd/storage
 EXPOSE 8000

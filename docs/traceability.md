@@ -155,8 +155,8 @@ Every row here is covered in [security.md](security.md) and tested in `tests/tes
 | Benchmark against a documented baseline | `rasd/simulation/benchmark.py` | ✅ [benchmark-report.md](benchmark-report.md) |
 | Hardware recorded with results | `hardware()` stored on each run | ✅ |
 | Train/validation/test split, labels hidden from runtime | `evaluation` schema, `rasd_eval` role | ✅ runtime role refused access |
-| Docker Compose | `docker-compose.yml` | ◐ **config validates; images never built** (no Docker daemon available) |
-| CI pipeline | `.github/workflows/ci.yml` | ✖ **never executed** |
+| Docker Compose | `docker-compose.yml` | ✅ stack built and run end to end: migrate, bootstrap, generate, analyse, sign in through nginx, worker processed a queued job |
+| CI pipeline | `.github/workflows/ci.yml` | ✖ **never executed**; the same steps pass when run by hand |
 | README, ADRs, limitations, known issues, reports | `docs/` | ✅ this set |
 
 ## 9. Explicitly out of scope in this build

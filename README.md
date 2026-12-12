@@ -85,6 +85,9 @@ docker compose up -d --build
 
 The first build takes several minutes. Wait until `docker compose ps` shows `db` as `healthy`.
 
+If a build fails behind a corporate TLS-inspecting proxy, add your organisation's CA certificate to
+the image before the `pip install` and `npm ci` steps.
+
 ### 3. Create the database schema
 
 ```bash
