@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { api, ApiError } from "../api/client"
+import { api, ApiError, DEMO } from "../api/client"
 import { Icon } from "../components/Icon"
 import { Logo } from "../components/Logo"
 import { errorMessage } from "../components/ui"
@@ -95,7 +95,32 @@ export function LoginPage() {
         {err && <p className="form-error" role="alert"><Icon name="alert" />{err}</p>}
         <button className="btn primary" disabled={busy}>{t("login.submit")}</button>
       </form>
+      {DEMO && <DemoAccounts onPick={(u) => { setUsername(u); setPassword("demo"); setErr(null) }} />}
     </Shell>
+  )
+}
+
+const DEMO_ACCOUNTS: [string, string][] = [
+  ["manager1", "role.compliance_manager"], ["analyst1", "role.analyst"], ["analyst2", "role.analyst"], ["senior1", "role.senior_analyst"],
+  ["branch1", "role.branch_officer"], ["auditor1", "role.auditor"], ["committee1", "role.committee_member"],
+  ["admin", "role.institution_admin"], ["simop1", "role.simulation_operator"], ["manager2", "role.compliance_manager"],
+]
+
+function DemoAccounts({ onPick }: { onPick: (username: string) => void }) {
+  const { t } = useI18n()
+  return (
+    <div className="col" style={{ gap: 8, borderTop: "1px solid var(--line-soft)", paddingTop: 16 }}>
+      <h2 style={{ fontSize: 14 }}>{t("demo.accounts")}</h2>
+      <p className="muted small">{t("demo.hint")} <code>demo</code></p>
+      <div className="row" style={{ gap: 6 }}>
+        {DEMO_ACCOUNTS.map(([u, role]) => (
+          <button key={u} type="button" className="chip" style={{ cursor: "pointer" }} onClick={() => onPick(u)} title={t(role)}>
+            <Icon name="user" />{u}<span className="faint">· {t(role)}</span>
+          </button>
+        ))}
+      </div>
+      <p className="faint small"><Icon name="flask" size={13} /> {t("demo.notice")}</p>
+    </div>
   )
 }
 

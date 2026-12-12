@@ -1,0 +1,77 @@
+name: GitHub Pages demo
+
+# Publishes the browser-only demo (frontend built with --mode demo) to https://<owner>.github.io/<repo>/.
+# It contains recorded synthetic data and no server. Pages must be enabled once by the repository owner:
+# Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Build the browser demo
+        working-directory: frontend
+        env:
+          RASD_PAGES_BASE: /${{ github.event.repository.name }}/
+        run: npm run build:demo
+      - name: Is GitHub Pages enabled?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --jq .build_type > build_type.txt 2>/dev/null; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Pages is enabled (source: $(cat build_type.txt))." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### The demo was built but not published"
+              echo "GitHub Pages is not enabled for this repository yet."
+              echo "Go to **Settings -> Pages -> Build and deployment -> Source** and choose **GitHub Actions**,"
+              echo "then re-run this workflow (Actions -> GitHub Pages demo -> Run workflow)."
+              echo ""
+              echo "On a free GitHub plan, Pages is only available for **public** repositories."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          path: frontend/dist-demo
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages_enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

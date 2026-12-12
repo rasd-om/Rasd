@@ -236,7 +236,7 @@ function EditRolesDialog({ user, roles, onClose, onSaved }: { user: User; roles:
 
 type Policy = {
   id: string; version: number; status: string; config: Record<string, unknown>; change_reason: string | null
-  replay_result: { sample?: number; changed?: number; transitions?: Record<string, number>; examples?: { external_id: string; from: string; to: string }[] }
+  replay_result: { sample?: number; changed?: number; unavailable?: boolean; note?: string; transitions?: Record<string, number>; examples?: { external_id: string; from: string; to: string }[] }
   created_at: string; activated_at: string | null; based_on_version: number | null
 }
 
@@ -272,6 +272,7 @@ export function PoliciesPage() {
                 <td className="small">
                   {p.replay_result?.sample
                     ? <span>{fmtNum(p.replay_result.changed ?? 0)} / {fmtNum(p.replay_result.sample)} {t("pol.changed")}</span>
+                    : p.replay_result?.unavailable ? <span className="muted" title={p.replay_result.note}>{t("pol.replay_unavailable")}</span>
                     : p.status === "draft" ? <span className="muted">{t("pol.replay_pending")}</span> : "—"}
                 </td>
                 <td className="small muted">{fmtDate(p.created_at)}</td>
