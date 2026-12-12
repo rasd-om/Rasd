@@ -29,7 +29,22 @@ export function newIdempotencyKey(prefix = "ui"): string {
 
 type Opts = { method?: string; body?: unknown; headers?: Record<string, string>; form?: FormData; raw?: boolean }
 
+/** The GitHub Pages build answers API calls in the browser from recorded data (src/demo). In the
+ *  normal build this constant is false and the demo code is removed from the bundle entirely. */
+export const DEMO = import.meta.env.VITE_DEMO === "1"
+
 export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T> {
+  if (DEMO) {
+    const { demoFetch } = await import("../demo/server")
+    try {
+      return (await demoFetch(path, opts)) as T
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401 && !path.startsWith("/auth/")) {
+        window.dispatchEvent(new CustomEvent("rasd:unauthenticated", { detail: e.code }))
+      }
+      throw e
+    }
+  }
   const method = opts.method ?? (opts.body !== undefined || opts.form ? "POST" : "GET")
   const headers: Record<string, string> = { Accept: "application/json", ...(opts.headers ?? {}) }
   if (method !== "GET") {

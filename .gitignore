@@ -13,3 +13,6 @@ backend/storage/
 coverage/
 *.log
 frontend/dist/
+frontend/dist-demo/
+frontend/demo-public/
+*.tsbuildinfo

@@ -194,9 +194,15 @@ matter — see *Access from anywhere* below.
 
 ### Access from anywhere
 
-GitHub stores the code; it cannot run the application, which needs a database, a server and a
-background worker. To open RASD from anywhere you need it running somewhere reachable. Two ways,
-in order of preference:
+**To show RASD to someone, use the public demo:** `https://sultanius24-ops.github.io/Ali-s-project/`
+— the real interface, answering in the browser from a recording of the real engine on 1,200
+synthetic customers. No server, nothing to install; sign in with any listed account, password `demo`.
+It needs GitHub Pages switching on once; see [docs/pages-demo.md](docs/pages-demo.md) for that, and
+for what the demo can and cannot do.
+
+GitHub Pages only serves files, so it cannot run the full application, which needs a database, a
+server and a background worker. To use the real system from anywhere you need it running somewhere
+reachable. Two ways, in order of preference:
 
 1. **A private network, such as Tailscale** (free for personal use). Install it on your computer and
    your devices; they then reach each other from anywhere as if on the same Wi-Fi, and nobody else
@@ -308,6 +314,7 @@ docs/               Traceability, decisions, limitations, known issues, reports
 
 - [docs/walkthrough.md](docs/walkthrough.md) — **a guided tour of the running system, start here**
 - [docs/remote-access.md](docs/remote-access.md) — open it from your phone, anywhere, privately
+- [docs/pages-demo.md](docs/pages-demo.md) — the public browser-only demo on github.io
 - [docs/architecture.md](docs/architecture.md) — how the pieces fit together
 - [docs/traceability.md](docs/traceability.md) — specification requirement → where it is implemented → how it was verified
 - [docs/adr/](docs/adr/) — the significant engineering decisions and why

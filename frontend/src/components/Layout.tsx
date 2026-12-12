@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
-import { api } from "../api/client"
+import { api, DEMO } from "../api/client"
 import { useI18n } from "../i18n"
 import { useAuth } from "../lib/auth"
 import { Icon } from "./Icon"
@@ -151,8 +151,18 @@ export function Layout() {
         })}
       </nav>
       <div className="main">
-        {me.tenant.is_synthetic && (
-          <div className="synthetic-banner" role="note"><Icon name="flask" size={15} />{t("app.synthetic_banner")}</div>
+        {(DEMO || me.tenant.is_synthetic) && (
+          <div className="synthetic-banner" role="note">
+            <Icon name="flask" size={15} />{t(DEMO ? "demo.banner" : "app.synthetic_banner")}
+            {/* compared inline (not via DEMO) so the bundler can drop this import from the normal build */}
+            {import.meta.env.VITE_DEMO === "1" && (
+              <button className="btn sm ghost right" style={{ color: "inherit" }} onClick={async () => {
+                const { resetDemo } = await import("../demo/server")
+                resetDemo()
+                window.location.assign(import.meta.env.BASE_URL)
+              }}><Icon name="refresh" size={14} />{t("demo.reset")}</button>
+            )}
+          </div>
         )}
         <header className="topbar">
           <button className="btn ghost icon-btn nav-toggle" aria-label={t("nav.menu")} aria-expanded={drawer}

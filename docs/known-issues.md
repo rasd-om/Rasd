@@ -18,6 +18,12 @@ An honest list of what is unfinished, rough, or not verified. Nothing here is hi
 | Backup, restore, archival | Not implemented. |
 | Native mobile application | Not implemented, and not planned. The web interface works on phones and tablets (below 1000 px the navigation becomes a slide-in drawer), but sustained investigation work is designed for a desktop screen. |
 
+## The public demo
+
+The github.io demo answers in the browser from recorded data. Re-analysis, policy replay, uploads,
+data import and benchmark runs are not available there and say so; audit verification checks hash
+linkage rather than recomputing recorded hashes. See [pages-demo.md](pages-demo.md).
+
 ## Rough edges
 
 1. **The relationship graph uses a deterministic radial layout**, not a force-directed one. It is
