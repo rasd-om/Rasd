@@ -1,0 +1,84 @@
+# RASD stack. Copy .env.example to .env and set real values before starting.
+# First run:  docker compose run --rm api python -m rasd.cli migrate
+#             docker compose run --rm api python -m rasd.cli bootstrap
+name: rasd
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      RASD_DB_NAME: ${RASD_DB_NAME:-rasd}
+      RASD_OWNER_PASSWORD: ${RASD_OWNER_PASSWORD:?set RASD_OWNER_PASSWORD in .env}
+      RASD_APP_PASSWORD: ${RASD_APP_PASSWORD:?set RASD_APP_PASSWORD in .env}
+      RASD_EVAL_PASSWORD: ${RASD_EVAL_PASSWORD:?set RASD_EVAL_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+    environment: &backend-env
+      RASD_ENVIRONMENT: ${RASD_ENVIRONMENT:-development}
+      RASD_DATABASE_URL: postgresql+psycopg://rasd_app:${RASD_APP_PASSWORD}@db:5432/${RASD_DB_NAME:-rasd}
+      RASD_MIGRATION_DATABASE_URL: postgresql+psycopg://rasd_owner:${RASD_OWNER_PASSWORD}@db:5432/${RASD_DB_NAME:-rasd}
+      RASD_EVAL_DATABASE_URL: postgresql+psycopg://rasd_eval:${RASD_EVAL_PASSWORD}@db:5432/${RASD_DB_NAME:-rasd}
+      RASD_SECRET_KEY: ${RASD_SECRET_KEY:?set RASD_SECRET_KEY in .env}
+      RASD_FIELD_ENCRYPTION_KEY: ${RASD_FIELD_ENCRYPTION_KEY:?set RASD_FIELD_ENCRYPTION_KEY in .env}
+      RASD_REDIS_URL: redis://redis:6379/0
+      RASD_COOKIE_SECURE: ${RASD_COOKIE_SECURE:-false}
+      RASD_MFA_REQUIRED_FOR_PRIVILEGED: ${RASD_MFA_REQUIRED_FOR_PRIVILEGED:-false}
+      RASD_TRUSTED_HOSTS: ${RASD_TRUSTED_HOSTS:-["*"]}
+      RASD_CORS_ORIGINS: ${RASD_CORS_ORIGINS:-[]}
+      RASD_TRUST_PROXY_HEADERS: "true"
+      RASD_CLAMAV_HOST: ${RASD_CLAMAV_HOST:-}
+      RASD_BOOTSTRAP_PASSWORD: ${RASD_BOOTSTRAP_PASSWORD:-}
+    volumes:
+      - storage:/var/lib/rasd/storage
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./backend
+    environment: *backend-env
+    command: ["python", "-m", "rasd.cli", "worker"]
+    volumes:
+      - storage:/var/lib/rasd/storage
+    depends_on:
+      db: { condition: service_healthy }
+      api: { condition: service_started }
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${RASD_WEB_PORT:-8080}:8080"
+    depends_on:
+      api: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  storage:
