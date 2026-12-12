@@ -35,9 +35,13 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build the browser demo
         working-directory: frontend
-        env:
-          RASD_PAGES_BASE: /${{ github.event.repository.name }}/
-        run: npm run build:demo
+        run: |
+          # A repository named <owner>.github.io is served from the root of that address;
+          # any other repository is served from /<repository-name>/.
+          repo="${{ github.event.repository.name }}"
+          if [[ "$repo" == *.github.io ]]; then export RASD_PAGES_BASE=/; else export RASD_PAGES_BASE="/$repo/"; fi
+          echo "Publishing with base path $RASD_PAGES_BASE"
+          npm run build:demo
       - name: Is GitHub Pages enabled?
         id: check
         env:
