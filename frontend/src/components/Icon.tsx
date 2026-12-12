@@ -23,6 +23,7 @@ const P: Record<string, string> = {
   flask: "M9 3h6M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L14 9V3M7 15h10",
   heart: "M22 12h-4l-3 9L9 3l-3 9H2",
   list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  menu: "M3 6h18M3 12h18M3 18h18",
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35",
   x: "M18 6 6 18M6 6l12 12",
   chevron: "M9 18l6-6-6-6",

@@ -63,6 +63,7 @@ export const en: Dict = {
   "common.name": "Name",
   "common.branch": "Branch",
 
+  "nav.menu": "Menu",
   "nav.overview": "Overview",
   "nav.investigation": "Investigation",
   "nav.workflow": "Workflow",
@@ -647,6 +648,7 @@ export const ar: Dict = {
   "common.name": "الاسم",
   "common.branch": "الفرع",
 
+  "nav.menu": "القائمة",
   "nav.overview": "نظرة عامة",
   "nav.investigation": "التحقيق",
   "nav.workflow": "سير العمل",

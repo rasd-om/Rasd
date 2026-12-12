@@ -31,12 +31,15 @@
   --shadow-press: 0 1px 0 rgba(0, 0, 0, 0.35) inset;
   --focus: 0 0 0 3px rgba(80, 199, 190, 0.55);
   --press-ms: 130ms;
+  --drawer-off: -100%;   /* direction-aware: the sidebar hides off the leading edge */
 
   --font: "Inter Variable", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-ar: "IBM Plex Sans Arabic", "Inter Variable", system-ui, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+
+html[dir="rtl"] { --drawer-off: 100%; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -84,6 +87,8 @@ html[lang="ar"] .nav-group-title { text-transform: none; letter-spacing: 0; font
   background: rgba(11, 20, 35, 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft);
 }
 .topbar .spacer { flex: 1; }
+.topbar .nav-toggle { display: none; }   /* .btn sets inline-flex later, so this needs the extra specificity */
+.nav-backdrop { display: none; }
 .tenant-pill { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: 13px; }
 .synthetic-banner {
   display: flex; align-items: center; gap: var(--s2); padding: 6px var(--s5); background: var(--warning-soft);
@@ -245,11 +250,39 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g3 { grid-template-columns: 1fr; }
 }
-@media (max-width: 860px) {
+/* Tablet portrait and phones: the sidebar becomes a slide-in drawer so the content
+   starts at the top of the screen instead of below a long list of links. */
+@media (max-width: 1000px) {
   .app { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: min(290px, 84vw);
+    z-index: 60; transform: translateX(var(--drawer-off));
+    transition: transform 220ms ease; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  }
+  .sidebar.open { transform: none; }
+  .topbar .nav-toggle { display: inline-flex; }
+  .nav-backdrop { display: block; position: fixed; inset: 0; background: rgba(5, 10, 18, 0.6); z-index: 55; }
+  .content { padding: var(--s4); }
+  .topbar { padding-inline: var(--s4); }
+  .page-head .actions { margin-inline-start: 0; width: 100%; }
+}
+
+@media (max-width: 860px) {
   .g2 { grid-template-columns: 1fr; }
   .span2 { grid-column: auto; }
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat .value { font-size: 24px; }
+  .tenant-pill { display: none; }
+  .kv { grid-template-columns: 1fr; gap: 2px 0; }
+  .kv dt { margin-top: 8px; }
+  .filters .input { min-width: 0; width: 100%; }
+  .filters label.field { flex: 1 1 140px; }
+}
+
+@media (max-width: 560px) {
+  .g4, .g3 { grid-template-columns: 1fr; }
+  .content { gap: var(--s4); }
+  .topbar { gap: var(--s2); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

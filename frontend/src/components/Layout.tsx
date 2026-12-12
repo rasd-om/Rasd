@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
-import { NavLink, Outlet, useNavigate } from "react-router-dom"
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { api } from "../api/client"
 import { useI18n } from "../i18n"
 import { useAuth } from "../lib/auth"
@@ -110,13 +110,23 @@ export function Layout() {
   const { me, can } = useAuth()
   const qc = useQueryClient()
   const nav = useNavigate()
+  const loc = useLocation()
+  // Narrow screens show the sidebar as a drawer; it closes whenever the route changes.
+  const [drawer, setDrawer] = useState(false)
+  useEffect(() => setDrawer(false), [loc.pathname])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false) }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [])
   if (!me) return null
   const name = locale === "ar" && me.display_name_ar ? me.display_name_ar : me.display_name
   const tenantName = locale === "ar" && me.tenant.name_ar ? me.tenant.name_ar : me.tenant.name
   return (
     <div className="app">
       <a href="#main" className="sr-only">Skip to content</a>
-      <nav className="sidebar" aria-label="Main">
+      {drawer && <div className="nav-backdrop" onClick={() => setDrawer(false)} aria-hidden="true" />}
+      <nav className={`sidebar ${drawer ? "open" : ""}`} aria-label="Main" aria-hidden={undefined}>
         <div className="brand">
           <Logo size={34} />
           <div className="col" style={{ gap: 0 }}>
@@ -145,6 +155,10 @@ export function Layout() {
           <div className="synthetic-banner" role="note"><Icon name="flask" size={15} />{t("app.synthetic_banner")}</div>
         )}
         <header className="topbar">
+          <button className="btn ghost icon-btn nav-toggle" aria-label={t("nav.menu")} aria-expanded={drawer}
+            onClick={() => setDrawer((d) => !d)}>
+            <Icon name={drawer ? "x" : "menu"} />
+          </button>
           <span className="tenant-pill"><Icon name="shield" size={16} />{tenantName}</span>
           <span className="spacer" />
           <button className="btn ghost sm" onClick={() => setLocale(locale === "ar" ? "en" : "ar")} lang={locale === "ar" ? "en" : "ar"}>
