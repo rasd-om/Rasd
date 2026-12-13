@@ -1,6 +1,6 @@
 # The public demo on github.io
 
-**Address once published:** `https://sultanius24-ops.github.io/Ali-s-project/`
+**Address:** https://rasd-om.github.io/Rasd/
 
 ## What it is
 
@@ -52,6 +52,14 @@ GitHub Pages has to be switched on in the repository settings:
 
 Until step 2 is done, the workflow still builds the demo on every push — so a change that breaks it
 is caught — and its summary says what to switch on, rather than failing.
+
+## The address
+
+A GitHub Pages address is `https://<owner>.github.io/<repository>/`, so this repository (`Rasd` in the
+`rasd-om` organisation) is served at `https://rasd-om.github.io/Rasd/`. Renaming the repository to
+exactly `rasd-om.github.io` would serve it from `https://rasd-om.github.io/` instead; the workflow
+detects that name and builds for the root automatically. Renaming changes the address, and GitHub
+does not redirect the old one.
 
 ## Refreshing the recording
 

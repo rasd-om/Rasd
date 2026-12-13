@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from "vite"
 
 // `vite build --mode demo` produces the GitHub Pages site: the same interface, answering API calls in
 // the browser from recorded synthetic data (src/demo). Every other mode is the normal application.
-const PAGES_BASE = process.env.RASD_PAGES_BASE ?? "/Ali-s-project/"
+const PAGES_BASE = process.env.RASD_PAGES_BASE ?? "/Rasd/"
 
 /** Assemble demo-public/ (public assets + recorded data) and add the GitHub Pages SPA fallback. */
 function demoAssets(): Plugin {
