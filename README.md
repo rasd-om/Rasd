@@ -52,11 +52,11 @@ until its whale icon says *Engine running*.
 Then download this repository. If you have Git:
 
 ```bash
-git clone https://github.com/sultanius24-ops/Ali-s-project.git
+git clone https://github.com/rasd-om/Rasd.git
 ```
 
 ```bash
-cd Ali-s-project
+cd Rasd
 ```
 
 No Git? On the GitHub page click the green **Code** button, choose **Download ZIP**, unzip it, then
@@ -194,7 +194,7 @@ matter — see *Access from anywhere* below.
 
 ### Access from anywhere
 
-**To show RASD to someone, use the public demo:** `https://sultanius24-ops.github.io/Ali-s-project/`
+**To show RASD to someone, use the public demo:** https://rasd-om.github.io/Rasd/
 — the real interface, answering in the browser from a recording of the real engine on 1,200
 synthetic customers. No server, nothing to install; sign in with any listed account, password `demo`.
 It needs GitHub Pages switching on once; see [docs/pages-demo.md](docs/pages-demo.md) for that, and
