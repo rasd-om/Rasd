@@ -46,13 +46,29 @@ export type Evidence = {
   data?: Record<string, unknown>
 }
 
+// Mirrors the dictionary's fallback so an untranslated value is shown exactly as stored
+// (e.g. an agent's new enum) instead of a prettified guess at its meaning.
+const humaniseFallback = (v: string) => v.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())
+
 function Params({ params }: { params: Record<string, unknown> }) {
+  const { t, fmtNum } = useI18n()
   const entries = Object.entries(params ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "")
   if (!entries.length) return null
+  // A parameter with no label in the dictionary falls back to a humanised form of its own key, so an
+  // agent can add one without the interface breaking or showing a raw identifier.
+  const show = (v: unknown): string => {
+    if (typeof v === "boolean") return t(v ? "common.yes" : "common.no")
+    if (typeof v === "number") return fmtNum(v, 2)
+    if (typeof v === "object") return JSON.stringify(v).slice(0, 90)
+    const str = String(v)
+    const approved = str.match(/^approved_v(\d+)$/)
+    if (approved) return t("paramval.approved", { v: approved[1] })
+    return t(`paramval.${str}`) === humaniseFallback(str) ? str.slice(0, 60) : t(`paramval.${str}`)
+  }
   return (
     <div className="row small faint" style={{ gap: 12 }}>
       {entries.slice(0, 8).map(([k, v]) => (
-        <span key={k}>{k.replace(/_/g, " ")}: <span className="mono">{typeof v === "object" ? JSON.stringify(v).slice(0, 90) : String(v).slice(0, 60)}</span></span>
+        <span key={k}>{t(`param.${k}`)}: <span className="mono">{show(v)}</span></span>
       ))}
     </div>
   )
