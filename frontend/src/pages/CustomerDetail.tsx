@@ -348,7 +348,7 @@ function TransactionsTable({ customerId }: { customerId: string }) {
         { key: "dir", label: t("common.type"), render: (r) => <Chip icon={r.direction === "credit" ? "download" : "upload"}>{r.direction === "credit" ? t("beh.credits") : t("beh.debits")}</Chip> },
         { key: "amount", label: t("common.amount"), sort: "amount", render: (r) => <span className="mono">{fmtMoney(r.amount, r.currency)}</span> },
         { key: "cp", label: t("trade.counterparty"), render: (r) => r.counterparty_name ?? "—" },
-        { key: "channel", label: "channel", render: (r) => <span className="small muted">{r.channel}</span> },
+        { key: "channel", label: t("common.channel"), render: (r) => <span className="small muted">{t(`channel.${r.channel}`)}</span> },
       ]}
     />
   )
